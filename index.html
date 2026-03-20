@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ultimate Soccer Simulator 2026</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container"></div>
+    
+    <div id="ui-layer">
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen active">
+            <h1>Ultimate Soccer Simulator <span class="year">2026</span></h1>
+            <button id="btn-quick-match">Quick Match</button>
+            <button id="btn-controls">Controls</button>
+            <div class="toggle-container" style="display:none;">
+                <label>Weather: <input type="checkbox" id="toggle-weather"></label>
+            </div>
+        </div>
+
+        <!-- Team Selection -->
+        <div id="team-selection" class="screen">
+            <h1>SELECT YOUR TEAM</h1>
+            <div class="selection-container">
+                <div class="team-select home-select">
+                    <h2>HOME (YOU)</h2>
+                    <select id="select-home"></select>
+                    <div class="color-preview" id="preview-home"></div>
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="team-select away-select">
+                    <h2>AWAY (CPU)</h2>
+                    <select id="select-away"></select>
+                    <div class="color-preview" id="preview-away"></div>
+                </div>
+            </div>
+            
+            <div class="options-container" style="margin-bottom: 2rem; display: flex; gap: 20px;">
+                <label style="font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;">
+                    WEATHER:
+                    <select id="select-weather" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                        <option value="clear">CLEAR</option>
+                        <option value="snow">SNOW</option>
+                        <option value="rain">RAIN</option>
+                    </select>
+                </label>
+                <label style="font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;">
+                    STADIUM:
+                    <select id="select-stadium" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                        <option value="classic">GRAND ARENA</option>
+                        <option value="park">LOCAL PARK</option>
+                    </select>
+                </label>
+            </div>
+
+            <button id="btn-start-match">PLAY QUICK MATCH</button>
+            <button id="btn-start-tournament" style="background: linear-gradient(45deg, #ff0088, #ff8800); margin-top: 10px;">START TOURNAMENT</button>
+            <button id="btn-back-menu" class="btn-secondary" style="margin-top: 10px;">BACK</button>
+        </div>
+
+        <!-- TOURNAMENT SCREEN -->
+        <div id="tournament-screen" class="screen">
+            <h1 style="color: #ffaa00; font-size: 3.5rem; margin-bottom: 2rem;">CHAMPIONSHIP CUP</h1>
+            <div id="bracket-container" style="display: flex; gap: 40px; align-items: center; margin-bottom: 3rem;">
+                <!-- Dynamically injected -->
+            </div>
+            <button id="btn-tourney-play" style="padding: 15px 40px; font-size: 1.5rem; font-weight: 900; background: #00ff88; border:none; border-radius: 8px; cursor: pointer;">PLAY NEXT MATCH</button>
+            <button id="btn-tourney-quit" class="btn-secondary" style="margin-top: 20px;">QUIT TOURNAMENT</button>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" class="screen">
+            <!-- New Top Scoreboard -->
+            <div class="top-scoreboard">
+                <div class="team-barcelona" id="home-bg">
+                    <span class="team-name" id="home-name">BARCELONA</span>
+                    <span id="score-home" class="score-num">0</span>
+                </div>
+                <div class="timer-center">
+                    <div class="fps-ping">FPS: 60 | PING: 14ms</div>
+                    <span class="timer" id="match-timer">00:00</span>
+                    <div class="half-text">1ST HALF</div>
+                </div>
+                <div class="team-madrid" id="away-bg">
+                    <span id="score-away" class="score-num">0</span>
+                    <span class="team-name" id="away-name">REAL MADRID</span>
+                </div>
+            </div>
+            
+            <!-- Minimap -->
+            <div id="minimap" class="glass-panel">
+                 <!-- Generated map dots will go here -->
+            </div>
+
+            <!-- Player Stats (Hidden for purity based on video, except stamina maybe) -->
+            <div class="player-stats glass-panel" style="display:none;">
+                <div class="stat-label">Stamina</div>
+                <div class="bar-container stamina">
+                    <div id="stamina-bar" class="bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Shot Power Bar -->
+            <div id="aim-accuracy-container">
+                <div class="aim-text">SHOT POWER &mdash; HOLD SPACE TO CHARGE</div>
+                <div class="aim-bar-bg">
+                    <div class="aim-slider" id="aim-slider"></div>
+                </div>
+            </div>
+            
+            <!-- Controls Hint -->
+            <div id="teammate-indicator">Press <span>Q</span> to switch / <span>C</span> for Camera</div>
+        </div>
+    </div>
+    
+    <!-- Full Screen Overlays (Goal / Save) -->
+    <div id="overlay-screen" class="overlay-hidden">
+        <h1 id="overlay-title">GOAL!</h1>
+        <h2 id="overlay-subtitle">BARCELONA</h2>
+        <h3 id="overlay-score">1 - 0</h3>
+    </div>
+
+    <!-- Floating Name Tags Layer -->
+    <div id="labels-container"></div>
+    
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
