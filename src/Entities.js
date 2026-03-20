@@ -152,6 +152,8 @@ export class Player {
         this.dribbleCooldown = 0;
         this.forceSwitchTarget = null;
         this.lastInputWasShoot = false;
+        this.playerIndex = -1; // -1 means AI or unassigned
+        this.side = 1; // 1 for home (Z-), -1 for away (Z+)
     }
 
     update(dt, input, ball, isControlled, playersList) {
@@ -163,22 +165,24 @@ export class Player {
         let vx = 0, vz = 0;
 
         if (isControlled) {
-            let isSprint = input.isPressed('ShiftLeft') && this.stamina > 0;
+            const pIdx = this.playerIndex >= 0 ? this.playerIndex : 0; // Default to P1 if controlled but index unknown
+            
+            let isSprint = input.isPlayerPressed(pIdx, 'sprint') && this.stamina > 0;
             const currentSpeed = isSprint ? this.sprintSpeed : this.speed;
 
             let moveX = 0, moveZ = 0;
             // Camera looks from +Z toward -Z, so forward on screen = -Z, right on screen = +X
-            if (input.isPressed('KeyW') || input.isPressed('ArrowUp')) moveZ = -1;    // Forward (toward opponent goal)
-            if (input.isPressed('KeyS') || input.isPressed('ArrowDown')) moveZ = 1;   // Backward
-            if (input.isPressed('KeyA') || input.isPressed('ArrowLeft')) moveX = -1;   // Left
-            if (input.isPressed('KeyD') || input.isPressed('ArrowRight')) moveX = 1;   // Right
+            if (input.isPlayerPressed(pIdx, 'up')) moveZ = -1;    // Forward (toward opponent goal)
+            if (input.isPlayerPressed(pIdx, 'down')) moveZ = 1;   // Backward
+            if (input.isPlayerPressed(pIdx, 'left')) moveX = -1;   // Left
+            if (input.isPlayerPressed(pIdx, 'right')) moveX = 1;   // Right
 
             if (moveX !== 0 || moveZ !== 0) {
                 const mag = Math.sqrt(moveX*moveX + moveZ*moveZ);
-                const speedMult = this.isAiming ? 0.25 : 1.0; // Move much slower while aiming/charging
+                const speedMult = this.isAiming ? 0.25 : 1.0; 
                 
-                vx = (moveX / mag) * currentSpeed * speedMult;
-                vz = (moveZ / mag) * currentSpeed * speedMult;
+                vx = (moveX / mag) * currentSpeed * speedMult * this.side;
+                vz = (moveZ / mag) * currentSpeed * speedMult * this.side;
                 
                 this.body.velocity.set(vx, this.body.velocity.y, vz);
                 if (isSprint && !this.isAiming) this.stamina = Math.max(0, this.stamina - dt * 25); 
@@ -188,12 +192,14 @@ export class Player {
             }
 
             // Input handling for user kicks and passing
-            const isCharging = (input.isPressed('Space') || input.isPressed('KeyE')) && !input.isPressed('KeyG');
+            const isCharging = (input.isPlayerPressed(pIdx, 'shoot') || input.isPlayerPressed(pIdx, 'pass')) && !input.isPlayerPressed(pIdx, 'aimPass');
             const hasPossession = ball.lastTouchedBy === this;
             const nearBall = this.body.position.distanceTo(ball.body.position) < 2.8;
 
             // 1. Process Charging
             if (isCharging && (hasPossession || nearBall)) {
+                if (input.isPlayerPressed(pIdx, 'shoot')) this.lastInputWasShoot = true;
+                if (input.isPlayerPressed(pIdx, 'pass')) this.lastInputWasShoot = false;
                 this.isAiming = true;
                 this.passArrow.visible = true; // Show aim arrow during charging
                 
@@ -218,10 +224,10 @@ export class Player {
                 let bestScore = -Infinity;
                 
                 let dirX = 0, dirZ = 0;
-                if (input.isPressed('KeyW') || input.isPressed('ArrowUp')) dirX = -1;
-                if (input.isPressed('KeyS') || input.isPressed('ArrowDown')) dirX = 1;
-                if (input.isPressed('KeyA') || input.isPressed('ArrowLeft')) dirZ = -1;
-                if (input.isPressed('KeyD') || input.isPressed('ArrowRight')) dirZ = 1;
+                if (input.isPlayerPressed(pIdx, 'up')) dirX = -1;
+                if (input.isPlayerPressed(pIdx, 'down')) dirX = 1;
+                if (input.isPlayerPressed(pIdx, 'left')) dirZ = -1;
+                if (input.isPlayerPressed(pIdx, 'right')) dirZ = 1;
 
                 let aimDir;
                 if (dirX !== 0 || dirZ !== 0) {
@@ -254,7 +260,7 @@ export class Player {
                 }
             }
 
-            if (input.isPressed('KeyG')) {
+            if (input.isPlayerPressed(pIdx, 'aimPass')) {
                 // Smart Pass targeting UI enhancement
                 if (this.passTarget) {
                     this.passArrow.visible = true;
@@ -272,7 +278,7 @@ export class Player {
                 const wasPassing = this.passArrow.visible;
                 
                 // Check if we should actually kick (button release)
-                if (!input.isPressed('KeyG') && !input.isPressed('Space') && !input.isPressed('KeyE')) {
+                if (!input.isPlayerPressed(pIdx, 'aimPass') && !input.isPlayerPressed(pIdx, 'shoot') && !input.isPlayerPressed(pIdx, 'pass')) {
                     this.passArrow.visible = false;
                     
                     if (wasPassing && this.passTarget) {

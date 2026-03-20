@@ -13,6 +13,7 @@ export class CameraManager {
         this.replayTimer = 0;
         this.replayDuration = 3.0; 
         this.shakeTime = 0;
+        this.side = 1; // 1 for home, -1 for away
     }
 
     setMode(mode) {
@@ -73,7 +74,7 @@ export class CameraManager {
         }
         
         const targetX = focusX * 0.5;
-        const targetZ = focusZ * 0.5 + this.broadcastOffset.z;
+        const targetZ = focusZ * 0.5 + this.broadcastOffset.z * this.side;
         
         this.camera.position.x += (targetX - this.camera.position.x) * 0.05;
         this.camera.position.y += (this.broadcastOffset.y - this.camera.position.y) * 0.05;

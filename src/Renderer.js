@@ -59,7 +59,33 @@ export class Renderer {
         this.renderer.setSize(window.innerWidth, window.innerHeight);
     }
 
-    render() {
-        this.renderer.render(this.scene, this.camera);
+    render(isTwoPlayer = false, cam2 = null) {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        if (isTwoPlayer && cam2) {
+            this.renderer.setScissorTest(true);
+
+            // Player 1 - Left half
+            this.renderer.setViewport(0, 0, width / 2, height);
+            this.renderer.setScissor(0, 0, width / 2, height);
+            this.camera.aspect = (width / 2) / height;
+            this.camera.updateProjectionMatrix();
+            this.renderer.render(this.scene, this.camera);
+
+            // Player 2 - Right half
+            this.renderer.setViewport(width / 2, 0, width / 2, height);
+            this.renderer.setScissor(width / 2, 0, width / 2, height);
+            cam2.aspect = (width / 2) / height;
+            cam2.updateProjectionMatrix();
+            this.renderer.render(this.scene, cam2);
+
+            this.renderer.setScissorTest(false);
+        } else {
+            this.renderer.setViewport(0, 0, width, height);
+            this.camera.aspect = width / height;
+            this.camera.updateProjectionMatrix();
+            this.renderer.render(this.scene, this.camera);
+        }
     }
 }

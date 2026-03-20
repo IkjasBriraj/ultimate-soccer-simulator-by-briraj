@@ -14,7 +14,8 @@
         <!-- Main Menu -->
         <div id="main-menu" class="screen active">
             <h1>Ultimate Soccer Simulator <span class="year">2026</span></h1>
-            <button id="btn-quick-match">Quick Match</button>
+            <button id="btn-quick-match">1-Player Match</button>
+            <button id="btn-two-player">2-Player Match (Split)</button>
             <button id="btn-controls">Controls</button>
             <div class="toggle-container" style="display:none;">
                 <label>Weather: <input type="checkbox" id="toggle-weather"></label>
@@ -38,7 +39,7 @@
                 </div>
             </div>
             
-            <div class="options-container" style="margin-bottom: 2rem; display: flex; gap: 20px;">
+            <div class="options-container" style="margin-bottom: 2rem; display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
                 <label style="font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;">
                     WEATHER:
                     <select id="select-weather" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
@@ -52,6 +53,13 @@
                     <select id="select-stadium" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
                         <option value="classic">GRAND ARENA</option>
                         <option value="park">LOCAL PARK</option>
+                    </select>
+                </label>
+                <label id="p1-controls-option" style="font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;">
+                    P1 CONTROLS:
+                    <select id="select-p1-controls" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                        <option value="wasd">WASD (DEFAULT)</option>
+                        <option value="arrows">ARROW KEYS</option>
                     </select>
                 </label>
             </div>
@@ -95,18 +103,32 @@
                  <!-- Generated map dots will go here -->
             </div>
 
-            <div class="player-stats glass-panel">
-                <div class="stat-label">Stamina</div>
+            <div class="player-hud-container p1-hud">
+                <div class="stat-label">P1 Stamina</div>
                 <div class="bar-container stamina">
-                    <div id="stamina-bar" class="bar-fill"></div>
+                    <div id="stamina-bar-p1" class="bar-fill"></div>
                 </div>
             </div>
 
-            <!-- Shot Power Bar -->
-            <div id="aim-accuracy-container">
-                <div class="aim-text">SHOT POWER &mdash; HOLD SPACE TO CHARGE</div>
+            <div class="player-hud-container p2-hud" style="display:none;">
+                <div class="stat-label">P2 Stamina</div>
+                <div class="bar-container stamina">
+                    <div id="stamina-bar-p2" class="bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Shot Power Bars -->
+            <div id="aim-p1" class="aim-accuracy-container">
+                <div class="aim-text">P1 POWER</div>
                 <div class="aim-bar-bg">
-                    <div class="aim-slider" id="aim-slider"></div>
+                    <div class="aim-slider" id="aim-slider-p1"></div>
+                </div>
+            </div>
+            
+            <div id="aim-p2" class="aim-accuracy-container" style="display:none;">
+                <div class="aim-text">P2 POWER</div>
+                <div class="aim-bar-bg">
+                    <div class="aim-slider" id="aim-slider-p2"></div>
                 </div>
             </div>
             

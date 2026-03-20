@@ -15,10 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const mainMenu = document.getElementById('main-menu');
     const hud = document.getElementById('hud');
 
-    const mainStaminaBar = document.getElementById('stamina-bar');
+    const mainStaminaBarP1 = document.getElementById('stamina-bar-p1');
+    const mainStaminaBarP2 = document.getElementById('stamina-bar-p2');
     const matchTimerEl = document.getElementById('match-timer');
-    const aimContainer = document.getElementById('aim-accuracy-container');
-    const aimSlider = document.getElementById('aim-slider');
+    const aimP1 = document.getElementById('aim-p1');
+    const aimP2 = document.getElementById('aim-p2');
+    const aimSliderP1 = document.getElementById('aim-slider-p1');
+    const aimSliderP2 = document.getElementById('aim-slider-p2');
 
     const TEAM_DATA = [
         { id: 'brazil', name: 'BRAZIL', color: '#fcd116', bg: '#009c3b' },
@@ -45,10 +48,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const bracketContainer = document.getElementById('bracket-container');
     const btnTourneyPlay = document.getElementById('btn-tourney-play');
     const btnTourneyQuit = document.getElementById('btn-tourney-quit');
+    const btnTwoPlayer = document.getElementById('btn-two-player');
 
     let isTournamentMatch = false;
+    let isTwoPlayer = false;
     let tourneyState = null;
     let activeHomeTeamColor = '#ffffff';
+    let p1ControlScheme = 'wasd';
 
     TEAM_DATA.forEach(team => {
         selectHome.add(new Option(team.name, team.id));
@@ -98,6 +104,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const physics = new Physics();
     const input = new InputManager();
     const cameraManager = new CameraManager(renderer.camera);
+    const cameraManager2 = new CameraManager(new THREE.PerspectiveCamera(60, window.innerWidth / (window.innerHeight * 2), 0.1, 1000));
+    cameraManager2.side = -1; // Second player looks from the other side
+    cameraManager2.camera.position.set(0, 30, -45); // Preliminary position
     
     // Impact Particles
     const particlesGrp = new THREE.Group();
@@ -175,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
     players.push(new Player('a5', 'away', 0, -50, physics, renderer.scene, null, 'goalkeeper')); 
 
     let activePlayerIndex = 0; 
+    let activePlayer2Index = 5; // Default to first player of away team
     
     const awayTeamPlayers = players.filter(p => p.team === 'away');
     const aiController = new AIController(awayTeamPlayers, ball, 52.5); // Attack home goal
@@ -201,12 +211,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const labelsContainer = document.getElementById('labels-container');
     const activeLabel = document.createElement('div');
     activeLabel.className = 'player-label';
-    activeLabel.innerText = 'USER';
+    activeLabel.innerText = 'P1';
     labelsContainer.appendChild(activeLabel);
+
+    const activeLabel2 = document.createElement('div');
+    activeLabel2.className = 'player-label p2-label';
+    activeLabel2.innerText = 'P2';
+    labelsContainer.appendChild(activeLabel2);
 
     let lastTime = performance.now();
     let isPlaying = false;
     let matchTime = 0; 
+
+    const getTeamPlayers = (team) => players.filter(p => p.team === team);
 
     // Used to track pass shooting states
     let lastKeyEPressed = false;
@@ -276,8 +293,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 activePlayerIndex = players.indexOf(homeTeam[currLocalIndex]);
             }
             
-            // Update AI for Away Team
-            aiController.update(Math.min(dt, 0.1));
+            // Update AI for Away Team (if not human controlled)
+            if (!isTwoPlayer) {
+                aiController.update(Math.min(dt, 0.1));
+            } else {
+                // In 2P, Away AI only handles non-controlled players
+                aiController.players = players.filter((p, idx) => p.team === 'away' && idx !== activePlayer2Index);
+                aiController.userPlayer = players[activePlayer2Index];
+                aiController.update(Math.min(dt, 0.1));
+            }
             
             // Update AI for Home Team (excluding currently controlled user)
             homeAiController.players = players.filter((p, idx) => p.team === 'home' && idx !== activePlayerIndex);
@@ -291,12 +315,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             players.forEach((p, idx) => {
-                const isControlled = idx === activePlayerIndex;
-                // Home AI teammates should pass to the user-controlled player on ball contact
-                if (p.team === 'home' && !isControlled) {
+                const isControlled = (idx === activePlayerIndex) || (isTwoPlayer && idx === activePlayer2Index);
+                // Home AI teammates should pass to the user-controlled player 1
+                if (p.team === 'home' && idx !== activePlayerIndex) {
                     p.passToPlayer = players[activePlayerIndex];
+                } else if (isTwoPlayer && p.team === 'away' && idx !== activePlayer2Index) {
+                    p.passToPlayer = players[activePlayer2Index];
                 } else {
-                    p.passToPlayer = null; // User and away team don't auto-pass
+                    p.passToPlayer = null; 
                 }
                 p.update(Math.min(dt, 0.1), input, ball, isControlled, players);
                 
@@ -339,19 +365,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            // Update HUD
-            const activePlayer = players[activePlayerIndex];
-            if (mainStaminaBar) mainStaminaBar.style.width = `${(activePlayer.stamina / activePlayer.maxStamina) * 100}%`;
-            
-            // Shot Power UI updates
-            if (activePlayer.isAiming) {
-                aimContainer.style.display = 'flex';
-                // Convert shot power charge (0 to 1) to percentage (0% to 100%)
-                const percent = activePlayer.shotPowerCharge * 100;
-                aimSlider.style.width = `${percent}%`;
-                aimSlider.style.left = '0%';
+            // Update HUD P1
+            const p1 = players[activePlayerIndex];
+            if (mainStaminaBarP1) mainStaminaBarP1.style.width = `${(p1.stamina / p1.maxStamina) * 100}%`;
+            if (p1.isAiming) {
+                aimP1.style.display = 'flex';
+                aimSliderP1.style.width = `${p1.shotPowerCharge * 100}%`;
             } else {
-                aimContainer.style.display = 'none';
+                aimP1.style.display = 'none';
+            }
+
+            // Update HUD P2
+            if (isTwoPlayer) {
+                const p2 = players[activePlayer2Index];
+                document.querySelector('.p2-hud').style.display = 'block';
+                if (mainStaminaBarP2) mainStaminaBarP2.style.width = `${(p2.stamina / p2.maxStamina) * 100}%`;
+                if (p2.isAiming) {
+                    aimP2.style.display = 'flex';
+                    aimSliderP2.style.width = `${p2.shotPowerCharge * 100}%`;
+                } else {
+                    aimP2.style.display = 'none';
+                }
+            } else {
+                document.querySelector('.p2-hud').style.display = 'none';
+                aimP2.style.display = 'none';
             }
 
               // Weather updates
@@ -384,12 +421,15 @@ document.addEventListener('DOMContentLoaded', () => {
             ballDot.style.left = `${((ball.body.position.x + 34) / 68) * 100}%`;
             ballDot.style.top = `${((ball.body.position.z + 52.5) / 105) * 100}%`;
 
-            const pos = activePlayer.head.getWorldPosition(new THREE.Vector3());
-            pos.y += 0.8; 
-            pos.project(renderer.camera);
-            if (pos.z < 1) {
-                const x = (pos.x * .5 + .5) * window.innerWidth;
-                const y = (pos.y * -.5 + .5) * window.innerHeight;
+            // Update P1 Label
+            const pos1 = p1.head.getWorldPosition(new THREE.Vector3());
+            pos1.y += 0.8; 
+            pos1.project(renderer.camera);
+            if (pos1.z < 1) {
+                // If two player, P1 is on the left half
+                const viewFactor = isTwoPlayer ? 0.25 : 0.5;
+                const x = (pos1.x * viewFactor + viewFactor) * window.innerWidth;
+                const y = (pos1.y * -.5 + .5) * window.innerHeight;
                 activeLabel.style.left = `${x}px`;
                 activeLabel.style.top = `${y}px`;
                 activeLabel.classList.add('active');
@@ -397,8 +437,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 activeLabel.classList.remove('active');
             }
 
+            // Update P2 Label
+            if (isTwoPlayer) {
+                const p2 = players[activePlayer2Index];
+                const pos2 = p2.head.getWorldPosition(new THREE.Vector3());
+                pos2.y += 0.8;
+                pos2.project(cameraManager2.camera);
+                if (pos2.z < 1) {
+                    // P2 is on the right half
+                    const x = (pos2.x * 0.25 + 0.75) * window.innerWidth;
+                    const y = (pos2.y * -.5 + .5) * window.innerHeight;
+                    activeLabel2.style.left = `${x}px`;
+                    activeLabel2.style.top = `${y}px`;
+                    activeLabel2.classList.add('active');
+                } else {
+                    activeLabel2.classList.remove('active');
+                }
+            } else {
+                activeLabel2.classList.remove('active');
+            }
+
             gameRules.update(Math.min(dt, 0.1));
-            cameraManager.update(Math.min(dt, 0.1), ball, activePlayer, gameRules.isGoalRecentlyScored);
+            cameraManager.update(Math.min(dt, 0.1), ball, players[activePlayerIndex], gameRules.isGoalRecentlyScored);
+            if (isTwoPlayer) {
+                cameraManager2.update(Math.min(dt, 0.1), ball, players[activePlayer2Index], gameRules.isGoalRecentlyScored);
+            }
             
             input.postUpdate();
         } else {
@@ -407,7 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cameraManager.camera.lookAt(0, 0, 0);
         }
 
-        renderer.render();
+        renderer.render(isTwoPlayer, isTwoPlayer ? cameraManager2.camera : null);
     };
     
     animate();
@@ -415,11 +478,36 @@ document.addEventListener('DOMContentLoaded', () => {
     btnQuickMatch.addEventListener('click', () => {
         mainMenu.classList.remove('active');
         teamSelection.classList.add('active');
+        isTwoPlayer = false;
+        document.querySelector('.vs-badge').innerText = 'VS';
+        document.querySelector('.home-select h2').innerText = 'HOME (YOU)';
+        document.querySelector('.away-select h2').innerText = 'AWAY (CPU)';
+        hud.classList.remove('two-player-active');
+        document.getElementById('p1-controls-option').style.display = 'block';
+    });
+
+    btnTwoPlayer.addEventListener('click', () => {
+        mainMenu.classList.remove('active');
+        teamSelection.classList.add('active');
+        isTwoPlayer = true;
+        document.querySelector('.vs-badge').innerText = 'P1 vs P2';
+        document.querySelector('.home-select h2').innerText = 'HOME (P1)';
+        document.querySelector('.away-select h2').innerText = 'AWAY (P2)';
+        hud.classList.add('two-player-active');
+        document.getElementById('p1-controls-option').style.display = 'none';
+        
+        // Force defaults in 2-player mode to avoid conflicts
+        input.setPlayerControlScheme(0, 'wasd');
     });
 
     btnBackMenu.addEventListener('click', () => {
         teamSelection.classList.remove('active');
         mainMenu.classList.add('active');
+        isTwoPlayer = false;
+        document.querySelector('.vs-badge').innerText = 'VS';
+        document.querySelector('.home-select h2').innerText = 'HOME (YOU)';
+        document.querySelector('.away-select h2').innerText = 'AWAY (CPU)';
+        hud.classList.remove('two-player-active');
     });
 
     const startActualMatch = (hTeam, aTeam) => {
@@ -450,11 +538,28 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('score-away').innerText = '0';
 
         ball.reset();
-        players.forEach(p => {
+        players.forEach((p, idx) => {
             p.body.position.set(p.startX, 1.5, p.startZ);
             p.body.velocity.set(0, 0, 0);
             p.visuals.rotation.set(0, 0, 0);
+            p.side = p.team === 'home' ? 1 : -1;
+            
+            // Assign playerIndex for input handling
+            if (isTwoPlayer) {
+                if (p.team === 'home') p.playerIndex = 0;
+                else p.playerIndex = 1;
+            } else {
+                if (p.team === 'home') p.playerIndex = 0;
+                else p.playerIndex = -1; // AI
+            }
         });
+
+        if (isTwoPlayer) {
+            activePlayerIndex = 0; // P1 starts as first home player
+            activePlayer2Index = 5; // P2 starts as first away player (idx 5)
+        } else {
+            activePlayerIndex = 0;
+        }
         
         cameraManager.setMode('broadcast');
         console.log(`Match Started: ${hTeam.name} vs ${aTeam.name}`);
@@ -473,6 +578,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btnStartTournament.addEventListener('click', () => {
         teamSelection.classList.remove('active');
         tournamentScreen.classList.add('active');
+        isTwoPlayer = false;
+        hud.classList.remove('two-player-active');
+        document.getElementById('p1-controls-option').style.display = 'block';
         
         isTournamentMatch = true;
         const userTeamData = TEAM_DATA.find(t => t.id === selectHome.value);
@@ -582,4 +690,12 @@ document.addEventListener('DOMContentLoaded', () => {
              btnTourneyPlay.disabled = false;
         }
     };
+
+    const selectP1Controls = document.getElementById('select-p1-controls');
+    selectP1Controls.addEventListener('change', (e) => {
+        p1ControlScheme = e.target.value;
+        if (!isTwoPlayer) {
+            input.setPlayerControlScheme(0, p1ControlScheme);
+        }
+    });
 });

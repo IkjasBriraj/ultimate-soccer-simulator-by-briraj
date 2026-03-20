@@ -207,6 +207,13 @@ body, html {
 .map-dot.away { width: 8px; height: 8px; background: #ff3366; }
 .map-dot.ball { width: 10px; height: 10px; background: #ffffff; box-shadow: 0 0 5px white, 0 0 10px #00ff88; }
 
+#hud.two-player-active #minimap {
+    left: 20px;
+    transform: none;
+    width: 140px;
+    height: 210px;
+}
+
 /* PLAYER STATS */
 .player-stats {
     align-self: flex-start;
@@ -298,18 +305,64 @@ body, html {
     display: block;
 }
 
-/* AIM ACCURACY BAR */
-#aim-accuracy-container {
+.player-label.p2-label {
+    border-top-color: #ff3366; /* Red indicator for P2 */
+}
+
+/* PLAYER HUD CONTAINERS */
+.player-hud-container {
     position: absolute;
-    bottom: 280px; /* Moved above the 230px tall minimap */
+    bottom: 20px;
+    background: rgba(10, 15, 25, 0.85);
+    backdrop-filter: blur(10px);
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    width: 200px;
+    z-index: 100;
+}
+
+.p1-hud { left: 20px; }
+.p2-hud { right: 20px; }
+
+.stat-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 5px;
+}
+
+/* AIM ACCURACY BAR */
+.aim-accuracy-container {
+    position: absolute;
+    bottom: 280px; 
     left: 50%;
     transform: translateX(-50%);
-    display: none; /* Shown dynamically */
+    display: none; 
     flex-direction: column;
     align-items: center;
     background: rgba(0,0,0,0.5);
     padding: 10px;
     border-radius: 8px;
+    z-index: 1000;
+}
+
+/* In 2-player mode, move aim bars to side halves */
+#hud.two-player-active .p1-hud { left: 5%; }
+#hud.two-player-active .p2-hud { right: 5%; }
+#hud.two-player-active #aim-p1 { left: 25%; }
+#hud.two-player-active #aim-p2 { 
+    left: 75%; 
+    display: none; /* Managed by JS */
+}
+#hud.two-player-active #teammate-indicator {
+    top: 20px;
+    bottom: auto;
+    right: auto;
+    left: 20px;
+    padding: 8px 15px;
+    font-size: 0.8rem;
 }
 
 .aim-text {
