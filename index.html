@@ -57,7 +57,7 @@
                 </label>
                 <label id="p1-controls-option" style="font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;">
                     P1 CONTROLS:
-                    <select id="select-p1-controls" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                    <select id="select-p1-controls" class="p1-control-select" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
                         <option value="wasd">WASD (DEFAULT)</option>
                         <option value="arrows">ARROW KEYS</option>
                     </select>
@@ -76,6 +76,15 @@
                 <!-- Dynamically injected -->
             </div>
             <button id="btn-tourney-play" style="padding: 15px 40px; font-size: 1.5rem; font-weight: 900; background: #00ff88; border:none; border-radius: 8px; cursor: pointer;">PLAY NEXT MATCH</button>
+            <div style="margin-top: 20px;">
+                <label style="font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px; color: white;">
+                    CONTROLS:
+                    <select id="select-p1-controls-tourney" class="p1-control-select" style="font-size: 1.1rem; margin-left:10px; padding: 5px; background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;">
+                        <option value="wasd">WASD (DEFAULT)</option>
+                        <option value="arrows">ARROW KEYS</option>
+                    </select>
+                </label>
+            </div>
             <button id="btn-tourney-quit" class="btn-secondary" style="margin-top: 20px;">QUIT TOURNAMENT</button>
         </div>
 

@@ -691,11 +691,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const selectP1Controls = document.getElementById('select-p1-controls');
-    selectP1Controls.addEventListener('change', (e) => {
-        p1ControlScheme = e.target.value;
-        if (!isTwoPlayer) {
-            input.setPlayerControlScheme(0, p1ControlScheme);
-        }
+    const p1ControlSelects = document.querySelectorAll('.p1-control-select');
+    p1ControlSelects.forEach(select => {
+        select.addEventListener('change', (e) => {
+            p1ControlScheme = e.target.value;
+            // Sync all dropdowns
+            p1ControlSelects.forEach(s => s.value = p1ControlScheme);
+            
+            if (!isTwoPlayer) {
+                input.setPlayerControlScheme(0, p1ControlScheme);
+            }
+        });
     });
 });
