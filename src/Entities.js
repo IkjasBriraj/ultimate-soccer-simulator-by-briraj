@@ -186,22 +186,27 @@ export class Player {
             }
 
             // Input handling for user kicks and passing
+            const isCharging = (input.isPressed('Space') || input.isPressed('KeyE')) && !input.isPressed('KeyG');
             const hasPossession = ball.lastTouchedBy === this;
-            if ((input.isPressed('Space') || input.isPressed('KeyE')) && !input.isPressed('KeyG') && hasPossession) {
-                // Enter Aiming Mode
+            const nearBall = this.body.position.distanceTo(ball.body.position) < 2.8;
+
+            // 1. Process Charging
+            if (isCharging && (hasPossession || nearBall)) {
                 this.isAiming = true;
+                this.passArrow.visible = true; // Show aim arrow during charging
                 
                 // Charge shot power (reaches max in 1 second)
                 this.shotPowerCharge += this.chargeDir * dt * 1.5;
                 if (this.shotPowerCharge > 1) {
                     this.shotPowerCharge = 1;
-                    this.chargeDir = -1; // Optional: oscillate back or just stay at max
+                    this.chargeDir = -1; 
                 } else if (this.shotPowerCharge < 0) {
                     this.shotPowerCharge = 0;
                     this.chargeDir = 1;
                 }
             }
-            if (this.passTarget) {
+            
+            if (this.passTarget && !input.isPressed('KeyG')) {
                 this.passTarget.passRing.visible = false; 
                 this.passTarget = null;
             }
@@ -261,47 +266,49 @@ export class Player {
                     this.passArrow.visible = false;
                 }
             } else if (this.kickPower > 0 || this.isAiming || this.passArrow.visible) {
-                // Aim release or Smart Pass release
+                // 3. Process Release or Kick Trigger
                 const wasPassing = this.passArrow.visible;
-                this.passArrow.visible = false;
                 
-                if (wasPassing && this.passTarget) {
-                    const kdx = this.passTarget.body.position.x - this.body.position.x;
-                    const kdz = this.passTarget.body.position.z - this.body.position.z;
-                    const dist = Math.sqrt(kdx*kdx + kdz*kdz);
+                // Check if we should actually kick (button release)
+                if (!input.isPressed('KeyG') && !input.isPressed('Space') && !input.isPressed('KeyE')) {
+                    this.passArrow.visible = false;
                     
-                    const force = Math.min(35, Math.max(15, dist * 1.5 + 5));  // Default solid pass force
-                    
-                    ball.body.velocity.set((kdx/dist)*force, force*0.05, (kdz/dist)*force);
-                    this.lastKickPower = force;
-                    this.dribbleCooldown = 0.5;
-                    
-                    this.forceSwitchTarget = this.passTarget; 
-                    this.passTarget = null;
-                    this.kickPower = 0;
-                    this.isAiming = false;
-                } else if (!input.isPressed('Space') && !input.isPressed('KeyE')) {
-                    // Space/E released -> Shoot!
-                    // Convert charge to power. Min power of 15% so a tap still shoots.
-                    const minPower = this.maxKickPower * 0.15;
-                    const chargePower = this.maxKickPower * this.shotPowerCharge;
-                    const finalPower = Math.max(minPower, chargePower);
-                    
-                    this.kickPower = finalPower; // For visual impact particles
-                    
-                    if (this.lastInputWasShoot) {
-                        const goalZ = this.team === 'home' ? 52.5 : -52.5;
-                        // Determine random deviation based on overcharging or let it just be accurate
-                        let rawTx = (Math.random() - 0.5) * 4.0; 
+                    if (wasPassing && this.passTarget) {
+                        const kdx = this.passTarget.body.position.x - this.body.position.x;
+                        const kdz = this.passTarget.body.position.z - this.body.position.z;
+                        const dist = Math.sqrt(kdx*kdx + kdz*kdz);
+                        const force = Math.min(35, Math.max(15, dist * 1.5 + 5));
                         
-                        this.visuals.rotation.y = Math.atan2(rawTx - this.body.position.x, goalZ - this.body.position.z);
+                        ball.body.velocity.set((kdx/dist)*force, force*0.05, (kdz/dist)*force);
+                        this.lastKickPower = force;
+                        this.dribbleCooldown = 0.5;
+                        this.forceSwitchTarget = this.passTarget; 
+                        this.passTarget = null;
+                        this.isAiming = false;
+                        this.shotPowerCharge = 0;
+                    } else if (this.isAiming) {
+                        // Regular Shoot or Pass based on E/Space release
+                        const minPower = this.maxKickPower * 0.15;
+                        const chargePower = this.maxKickPower * this.shotPowerCharge;
+                        const finalPower = Math.max(minPower, chargePower);
+                        
+                        this.kickPower = finalPower; 
+                        if (this.lastInputWasShoot) {
+                            const goalZ = this.team === 'home' ? 52.5 : -52.5;
+                            let rawTx = (Math.random() - 0.5) * 4.0; 
+                            this.visuals.rotation.y = Math.atan2(rawTx - this.body.position.x, goalZ - this.body.position.z);
+                        }
+                        this.kick(ball, this.kickPower, this.lastInputWasShoot ? 'shoot' : 'pass');
+                        this.kickPower = 0;
+                        this.isAiming = false;
+                        this.shotPowerCharge = 0;
+                    } else {
+                        // Cleanup
+                        this.isAiming = false;
+                        this.shotPowerCharge = 0;
                     }
-                    this.kick(ball, this.kickPower, this.lastInputWasShoot ? 'shoot' : 'pass');
-                    this.kickPower = 0;
-                    this.isAiming = false;
-                    this.shotPowerCharge = 0;
-                } else {
-                    // Reset if the player isn't pressing space or lost the ball
+                } else if (this.isAiming && !hasPossession && !nearBall) {
+                    // 4. Process Cancellation (Lost the ball while charging)
                     this.isAiming = false;
                     this.shotPowerCharge = 0;
                 }

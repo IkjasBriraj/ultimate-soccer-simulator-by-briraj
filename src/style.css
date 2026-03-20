@@ -301,7 +301,7 @@ body, html {
 /* AIM ACCURACY BAR */
 #aim-accuracy-container {
     position: absolute;
-    bottom: 50px;
+    bottom: 280px; /* Moved above the 230px tall minimap */
     left: 50%;
     transform: translateX(-50%);
     display: none; /* Shown dynamically */
@@ -493,6 +493,25 @@ body, html {
 #btn-back-menu:hover {
     color: white;
     border-color: white;
+}
+
+#btn-start-tournament {
+    padding: 16px 40px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: linear-gradient(45deg, #ff0088, #ff8800);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 15px rgba(255, 0, 136, 0.4);
+}
+#btn-start-tournament:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 25px rgba(255, 136, 0, 0.5);
 }
 
 /* TOURNAMENT SCREEN */

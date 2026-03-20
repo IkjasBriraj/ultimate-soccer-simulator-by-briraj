@@ -57,7 +57,7 @@
             </div>
 
             <button id="btn-start-match">PLAY QUICK MATCH</button>
-            <button id="btn-start-tournament" style="background: linear-gradient(45deg, #ff0088, #ff8800); margin-top: 10px;">START TOURNAMENT</button>
+            <button id="btn-start-tournament">🏆 START TOURNAMENT</button>
             <button id="btn-back-menu" class="btn-secondary" style="margin-top: 10px;">BACK</button>
         </div>
 
@@ -76,7 +76,7 @@
             <!-- New Top Scoreboard -->
             <div class="top-scoreboard">
                 <div class="team-barcelona" id="home-bg">
-                    <span class="team-name" id="home-name">BARCELONA</span>
+                    <span class="team-name" id="home-name">HOME</span>
                     <span id="score-home" class="score-num">0</span>
                 </div>
                 <div class="timer-center">
@@ -86,7 +86,7 @@
                 </div>
                 <div class="team-madrid" id="away-bg">
                     <span id="score-away" class="score-num">0</span>
-                    <span class="team-name" id="away-name">REAL MADRID</span>
+                    <span class="team-name" id="away-name">AWAY</span>
                 </div>
             </div>
             
@@ -95,8 +95,7 @@
                  <!-- Generated map dots will go here -->
             </div>
 
-            <!-- Player Stats (Hidden for purity based on video, except stamina maybe) -->
-            <div class="player-stats glass-panel" style="display:none;">
+            <div class="player-stats glass-panel">
                 <div class="stat-label">Stamina</div>
                 <div class="bar-container stamina">
                     <div id="stamina-bar" class="bar-fill"></div>
@@ -118,9 +117,9 @@
     
     <!-- Full Screen Overlays (Goal / Save) -->
     <div id="overlay-screen" class="overlay-hidden">
-        <h1 id="overlay-title">GOAL!</h1>
-        <h2 id="overlay-subtitle">BARCELONA</h2>
-        <h3 id="overlay-score">1 - 0</h3>
+        <h1 id="overlay-title"></h1>
+        <h2 id="overlay-subtitle"></h2>
+        <h3 id="overlay-score"></h3>
     </div>
 
     <!-- Floating Name Tags Layer -->

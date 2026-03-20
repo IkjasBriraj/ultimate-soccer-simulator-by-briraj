@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isTournamentMatch = false;
     let tourneyState = null;
+    let activeHomeTeamColor = '#ffffff';
 
     TEAM_DATA.forEach(team => {
         selectHome.add(new Option(team.name, team.id));
@@ -251,6 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const min = Math.floor(matchTime / 60).toString().padStart(2, '0');
             const sec = Math.floor(matchTime % 60).toString().padStart(2, '0');
             matchTimerEl.innerText = `${min}:${sec}`;
+            document.querySelector('.half-text').innerText = matchTime < 60 ? '1ST HALF' : '2ND HALF';
 
             physics.step(Math.min(dt, 0.1));
             
@@ -421,6 +423,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const startActualMatch = (hTeam, aTeam) => {
+        // Blur active button to prevent Space from re-triggering it
+        if (document.activeElement) document.activeElement.blur();
+        
         document.getElementById('home-name').innerText = hTeam.name;
         document.getElementById('away-name').innerText = aTeam.name;
         document.getElementById('home-bg').style.backgroundColor = hTeam.bg;

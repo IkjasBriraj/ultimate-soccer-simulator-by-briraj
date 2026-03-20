@@ -4,6 +4,7 @@ export class InputManager {
         this.keyPresses = {}; // For just pressed
         
         window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') e.preventDefault();
             this.keys[e.code] = true;
             this.keyPresses[e.code] = true;
         });
