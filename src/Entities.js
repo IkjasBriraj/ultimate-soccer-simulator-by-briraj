@@ -175,14 +175,16 @@ export class Player {
 
             if (moveX !== 0 || moveZ !== 0) {
                 const mag = Math.sqrt(moveX*moveX + moveZ*moveZ);
-                vx = (moveX / mag) * currentSpeed;
-                vz = (moveZ / mag) * currentSpeed;
+                const speedMult = this.isAiming ? 0.25 : 1.0; // Move much slower while aiming/charging
+                
+                vx = (moveX / mag) * currentSpeed * speedMult;
+                vz = (moveZ / mag) * currentSpeed * speedMult;
                 
                 this.body.velocity.set(vx, this.body.velocity.y, vz);
-                if (isSprint) this.stamina = Math.max(0, this.stamina - dt * 25); // Lasts 40 seconds of pure sprinting
+                if (isSprint && !this.isAiming) this.stamina = Math.max(0, this.stamina - dt * 25); 
             } else {
                 this.body.velocity.set(0, this.body.velocity.y, 0);
-                this.stamina = Math.min(this.maxStamina, this.stamina + dt * 80); // Recovers fully in 12.5 seconds
+                this.stamina = Math.min(this.maxStamina, this.stamina + dt * 80); 
             }
 
             // Input handling for user kicks and passing
@@ -293,11 +295,7 @@ export class Player {
                         const finalPower = Math.max(minPower, chargePower);
                         
                         this.kickPower = finalPower; 
-                        if (this.lastInputWasShoot) {
-                            const goalZ = this.team === 'home' ? 52.5 : -52.5;
-                            let rawTx = (Math.random() - 0.5) * 4.0; 
-                            this.visuals.rotation.y = Math.atan2(rawTx - this.body.position.x, goalZ - this.body.position.z);
-                        }
+                        // REMOVED manual goal-targeting override to respect player's facing direction
                         this.kick(ball, this.kickPower, this.lastInputWasShoot ? 'shoot' : 'pass');
                         this.kickPower = 0;
                         this.isAiming = false;
@@ -378,14 +376,16 @@ export class Player {
 
     animateMesh(vx, vz, ballPos) {
         const speedMag = Math.sqrt(vx*vx + vz*vz);
-        if (speedMag > 0.1) {
+        // While aiming, we want rotation to be very fast and based on current velocity (input) even if speed is low
+        if (speedMag > 0.05 || (this.isAiming && speedMag > 0)) {
             const targetRot = Math.atan2(vx, vz);
             
             let diff = targetRot - this.visuals.rotation.y;
             while (diff > Math.PI) diff -= Math.PI*2;
             while (diff < -Math.PI) diff += Math.PI*2;
             
-            this.visuals.rotation.y += diff * 0.2;
+            const lerpFactor = this.isAiming ? 0.6 : 0.2; // Much faster rotation while aiming
+            this.visuals.rotation.y += diff * lerpFactor;
             this.visuals.rotation.z = -diff * 0.3; 
             
             this.torso.rotation.x = Math.min(0.3, speedMag * 0.05); 
@@ -396,7 +396,8 @@ export class Player {
             this.rightLeg.rotation.x = Math.sin(time + Math.PI) * 0.8;
             this.leftArm.rotation.x = Math.sin(time + Math.PI) * 0.5;
             this.rightArm.rotation.x = Math.sin(time) * 0.5;
-        } else {
+        } else if (!this.isAiming) {
+            // Only auto-face the ball if NOT aiming
             this.visuals.rotation.z = 0;
             this.torso.rotation.x = 0;
             this.head.position.z = 0;
